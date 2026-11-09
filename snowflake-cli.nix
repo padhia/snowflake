@@ -7,13 +7,13 @@
 
 python3Packages.buildPythonApplication rec {
   pname = "snowflake-cli";
-  version = "3.32.1";
+  version = "3.33.0";
   pyproject = true;
 
   src = fetchPypi {
     pname = "snowflake_cli";
     inherit version;
-    hash = "sha256-I1SP4WVNR0vbOrhvzbLPir7lwXoumE1d0Q00gCRsVjI=";
+    hash = "sha256-UScQ+jz61VoRbh0YDH8Z4GECMrKIIhOzIKOoPfK9pYI=";
   };
 
   build-system = with python3Packages; [
