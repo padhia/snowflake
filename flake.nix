@@ -47,6 +47,7 @@
       overlays.default = final: prev: {
         snowsql = prev.callPackage ./snowsql.nix { };
         snowflake-cli = prev.callPackage ./snowflake-cli.nix { };
+        snowflake-jdbc5 = prev.callPackage ./snowflake-jdbc5.nix { };
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [ pyOverlay ];
       };
 
@@ -125,7 +126,7 @@
             };
 
           packages = {
-            inherit (pkgs) snowsql snowflake-cli;
+            inherit (pkgs) snowsql snowflake-cli snowflake-jdbc5;
             inherit (pkgs.python3Packages)
               snowflake-connector-python
               snowflake-connector-python5
@@ -148,5 +149,6 @@
     {
       inherit (eachSystem) devShells packages;
       inherit overlays;
+      homeModules.default = import ./snowflake-jdbc-hm.nix self;
     };
 }

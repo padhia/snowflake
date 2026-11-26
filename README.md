@@ -46,6 +46,17 @@ The following packages are available via the overlay:
 | `snowpark-connect`           | Spark Connect API for Snowpark | Requires JRE                      |
 | `modin`                      | Scalable pandas replacement    |                                   |
 
+## Java Packages
+
+| Package           | Description                                                                 | Notes                                                                 |
+| ----------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `snowflake-jdbc5` | Snowflake JDBC Driver 5.0.0-RC2 (Universal Core), native library for this platform | Public preview; supports `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`; jar in `share/java/`; declares slf4j-api, protobuf-java and jackson as runtime dependencies, which must be on the classpath |
+
+```bash
+# Classpath for a Java application; add slf4j-api, protobuf-java and jackson from Maven Central
+CP="$(nix build --no-link --print-out-paths github:padhia/snowflake#snowflake-jdbc5)/share/java/*"
+```
+
 ## Development Shells
 
 Pre-configured environments for Snowflake development. All shells include: `python`, `pip`, `ruff`, `uv`, `pytest`, and `venvShellHook`.
