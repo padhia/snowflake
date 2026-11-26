@@ -31,13 +31,13 @@
 
 buildPythonPackage rec {
   pname = "snowpark-connect";
-  version = "1.49.0";
+  version = "1.51.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit version;
     pname = "snowpark_connect";
-    hash = "sha256-nl6KKx4Bv7PCnvQst9UpM9utaCulV4pHT3XZdkWYJK0=";
+    hash = "sha256-a1XItzbgVg7SR3bzRAuVc3PACIi+m61jU20qzRQR0Q8=";
   };
 
   disabled = pythonOlder "3.9" || pythonAtLeast "3.13";
