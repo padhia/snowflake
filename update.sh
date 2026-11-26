@@ -1,87 +1,87 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo_root="$script_dir"
+
 # Packages that nix-update can auto-detect versions for (PyPI / GitHub)
-packages=(
+# Simple packages updated by nix-update. Packages with platform matrices or custom
+# source/dependency metadata are handled by dedicated functions below.
+nix_update_packages=(
   snowflake-cli
   snowflake-connector-python
-  snowflake-core
   snowflake-snowpark-python
   snowflake-ml-python
   modin
-  snowpark-connect
 )
 
-# Skipped:
-#   snowsql        - fetches RPMs from a custom URL, not a recognized registry
-#   protoc-wheel-0 - platform-specific wheel with per-arch hashes
-#   snowflake-connector-python5 - per-platform/per-python wheels; handled by update_connector5 below
+# Custom packages:
+#   snowflake-core                 - overridden nixpkgs package
+#   snowpark-connect               - custom compatibility/dependency pins
+#   snowflake-connector-python5   - per-platform/per-python wheel matrix
+#   snowflake-jdbc5                - Maven classifier and POM metadata
 
-for pkg in "${packages[@]}"; do
-  echo ">>> Updating $pkg"
-  nix run nixpkgs#nix-update -- --flake "$pkg" "$@" || echo "  !! $pkg update failed, skipping"
+failed=()
+run_nix_update() {
+  local pkg="$1"
+  echo ">>> Updating $pkg with nix-update"
+  # Work around Nix 2.35 dirty-flake source handling when supported.
+  nix flake archive --json >/dev/null
+  if ! nix run nixpkgs#nix-update -- --flake "$pkg" "${@:2}"; then
+    echo "  !! $pkg update failed (nix-update/Nix compatibility or package error)" >&2
+    failed+=("$pkg")
+  fi
+}
+
+for pkg in "${nix_update_packages[@]}"; do
+  run_nix_update "$pkg" "$@"
 done
 
-# Regenerate version and per-platform/per-python wheel hashes for connector 5.x from PyPI metadata
 update_connector5() {
-  local nix_file
-  nix_file="$(dirname "$0")/snowflake-connector-python5.nix"
-  python3 - "$nix_file" <<'EOF'
-import base64, json, re, sys, urllib.request
+  python3 "$script_dir/scripts/update_connector5.py" "$script_dir/snowflake-connector-python5.nix"
+}
 
-path = sys.argv[1]
-base = "https://pypi.org/pypi/snowflake-connector-python"
+update_pypi_source() {
+  python3 "$script_dir/scripts/update_pypi.py" "$@"
+}
 
-def fetch(url):
-    with urllib.request.urlopen(url) as r:
-        return json.load(r)
+update_snowpark_connect() {
+  update_pypi_source "$script_dir/snowpark-connect.nix" snowpark-connect
+}
 
-def vkey(v):
-    return tuple(int(x) for x in v.split("."))
-
-releases = fetch(f"{base}/json")["releases"]
-version = max((v for v in releases if re.fullmatch(r"5\.\d+\.\d+", v)), key=vkey)
-
-src = open(path).read()
-current = re.search(r'version = "([^"]+)";', src).group(1)
-if current == version:
-    print(f"  snowflake-connector-python5 already at {version}")
-    sys.exit(0)
-
-def nix_system(plat):
-    arch = "x86_64" if plat.endswith("x86_64") else "aarch64" if plat.endswith(("aarch64", "arm64")) else None
-    os_ = "linux" if plat.startswith("manylinux") else "darwin" if plat.startswith("macosx") else None
-    return f"{arch}-{os_}" if arch and os_ else None
-
-platforms = {}
-for u in fetch(f"{base}/{version}/json")["urls"]:
-    m = re.fullmatch(r"snowflake_connector_python-[^-]+-(cp\d+)-(cp\d+)-(.+)\.whl", u["filename"])
-    if not m or m.group(1) != m.group(2):  # skip free-threaded (cp314t) and abi3 wheels
-        continue
-    system = nix_system(m.group(3))
-    if system is None:
-        continue
-    sri = "sha256-" + base64.b64encode(bytes.fromhex(u["digests"]["sha256"])).decode()
-    platforms.setdefault(system, {})[m.group(1)] = (m.group(3), sri)
-
-order = ["x86_64-linux", "aarch64-linux", "x86_64-darwin", "aarch64-darwin"]
-lines = ["  platforms = {"]
-for system in order:
-    if system not in platforms:
-        continue
-    lines.append(f"    {system} = {{")
-    for tag in sorted(platforms[system], key=lambda t: int(t[2:])):
-        plat, sri = platforms[system][tag]
-        lines.append(f'      {tag} = {{ platform = "{plat}"; hash = "{sri}"; }};')
-    lines.append("    };")
-lines.append("  };")
-
-src = re.sub(r'version = "[^"]+";', f'version = "{version}";', src, count=1)
-src = re.sub(r"  platforms = \{\n.*?\n  \};", lambda _: "\n".join(lines), src, count=1, flags=re.S)
-open(path, "w").write(src)
-print(f"  snowflake-connector-python5: {current} -> {version}")
-EOF
+update_snowflake_core() {
+  update_pypi_source "$script_dir/snowflake-core.nix" snowflake-core
 }
 
 echo ">>> Updating snowflake-connector-python5"
-update_connector5 || echo "  !! snowflake-connector-python5 update failed, skipping"
+if ! update_connector5; then
+  echo "  !! snowflake-connector-python5 update failed"
+  failed+=("snowflake-connector-python5")
+fi
+
+echo ">>> Updating snowpark-connect metadata"
+if ! update_snowpark_connect; then
+  echo "  !! snowpark-connect update failed"
+  failed+=("snowpark-connect")
+fi
+
+echo ">>> Updating snowflake-core metadata"
+if ! update_snowflake_core; then
+  echo "  !! snowflake-core update failed"
+  failed+=("snowflake-core")
+fi
+
+update_jdbc5() {
+  python3 "$script_dir/scripts/update_jdbc5.py" "$script_dir/snowflake-jdbc5.nix"
+}
+
+echo ">>> Updating snowflake-jdbc5 dependencies"
+if ! update_jdbc5; then
+  echo "  !! snowflake-jdbc5 dependency update failed"
+  failed+=("snowflake-jdbc5")
+fi
+
+if ((${#failed[@]})); then
+  printf 'Failed updates: %s\n' "${failed[*]}" >&2
+  exit 1
+fi
