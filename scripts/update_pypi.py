@@ -1,4 +1,4 @@
-"""Update version and hash of a PyPI source package in a Nix file (stable releases only)."""
+"""Update version and hash of a PyPI source package in a Nix file (stable releases only unless --pre)."""
 
 import base64
 import json
@@ -25,12 +25,15 @@ def sri_sha256(hex_digest: str) -> str:
     return "sha256-" + base64.b64encode(bytes.fromhex(hex_digest)).decode()
 
 
-def main(path: Path, pypi_name: str) -> None:
+def main(path: Path, pypi_name: str, pre: bool = False) -> None:
     metadata = fetch_json(PYPI_URL.format(name=pypi_name))
-    versions = [v for v in metadata["releases"] if STABLE_VERSION.fullmatch(v)]
-    if not versions:
-        raise SystemExit(f"no stable releases found for {pypi_name}")
-    version = max(versions, key=version_key)
+    if pre:
+        version = metadata["info"]["version"]
+    else:
+        versions = [v for v in metadata["releases"] if STABLE_VERSION.fullmatch(v)]
+        if not versions:
+            raise SystemExit(f"no stable releases found for {pypi_name}")
+        version = max(versions, key=version_key)
 
     sdist = next(
         (
@@ -58,6 +61,7 @@ def main(path: Path, pypi_name: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        raise SystemExit(f"usage: {sys.argv[0]} <nix-file> <pypi-name>")
-    main(Path(sys.argv[1]), sys.argv[2])
+    args = [a for a in sys.argv[1:] if a != "--pre"]
+    if len(args) != 2:
+        raise SystemExit(f"usage: {sys.argv[0]} [--pre] <nix-file> <pypi-name>")
+    main(Path(args[0]), args[1], pre="--pre" in sys.argv[1:])

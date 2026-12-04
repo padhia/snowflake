@@ -50,7 +50,7 @@ The following packages are available via the overlay:
 
 | Package           | Description                                                                 | Notes                                                                 |
 | ----------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `snowflake-jdbc5` | Snowflake JDBC Driver 5.0.0-RC2 (Universal Core), native library for this platform | Public preview; supports `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`; jar in `share/java/`; declares slf4j-api, protobuf-java and jackson as runtime dependencies, which must be on the classpath |
+| `snowflake-jdbc5` | Snowflake JDBC Driver 5.0.0 (Universal Core), native library for this platform | Public preview; supports `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`; jar in `share/java/`; declares slf4j-api, protobuf-java and jackson as runtime dependencies, which must be on the classpath |
 
 ```bash
 # Classpath for a Java application; add slf4j-api, protobuf-java and jackson from Maven Central

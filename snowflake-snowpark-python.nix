@@ -23,13 +23,13 @@
 
 buildPythonPackage rec {
   pname = "snowflake-snowpark-python";
-  version = "1.58.0";
+  version = "1.59.0";
   pyproject = true;
 
   src = fetchPypi {
     inherit version;
     pname = "snowflake_snowpark_python";
-    hash = "sha256-irnO98URQN7umFGMfCkM16oW4WmD3C8x1GXmLTiowgE=";
+    hash = "sha256-PiKFdeGZ9oKsR7f3Nu+24Dx3TfXyuKWt7/DvolkD4IY=";
   };
 
   disabled = pythonOlder "3.9" || pythonAtLeast "3.15";

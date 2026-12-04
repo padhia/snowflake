@@ -8,26 +8,35 @@
   h2,
   typing-extensions,
   snowflake-connector-python,
+  websockets,
+  protobuf,
 }:
 
 buildPythonPackage rec {
   pname = "snowflake-sandbox-python";
-  version = "0.2.2a5";
+  version = "0.2.2a8";
   pyproject = true;
 
   src = fetchPypi {
     inherit version;
     pname = "snowflake_sandbox_python";
-    hash = "sha256-AFXuw5NkfLQ5/rhIhSbqwUppScTIgRl/I8iBN7N9SVo=";
+    hash = "sha256-j0SEHYiUiNH41FqVapwUhN9jAekVQ9FTmCUSzMBTSTk=";
   };
 
   build-system = [ setuptools ];
+
+  pythonRelaxDeps = [
+    "websockets"
+    "protobuf"
+  ];
 
   dependencies = [
     httpx
     h2 # httpx[http2]
     typing-extensions
     snowflake-connector-python
+    websockets
+    protobuf
   ];
 
   doCheck = false;

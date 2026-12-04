@@ -14,20 +14,20 @@
 # On Linux (glibc) the library needs libgcc_s.so.1, so its RUNPATH is extended with the
 # gcc runtime. Darwin libraries only reference system frameworks and are installed unmodified.
 let
-  version = "5.0.0-RC2";
+  version = "5.0.0";
 
   artifacts = {
     x86_64-linux = {
       classifier = "linux-x86_64";
-      hash = "sha256-vOobHHEJDiGaT4XRxZR2Ezwll+tAdPs08oEay+iKzR0=";
+      hash = "sha256-tq6Ve4Q0w72Y8I2+Jime0TARkHWDQ8I3bPVDDqRX9CQ=";
     };
     aarch64-linux = {
       classifier = "linux-aarch_64";
-      hash = "sha256-mGCcADC5UvxbgWyRVvOlDQ0B1V9g9lzg6pNOfvwFaOw=";
+      hash = "sha256-/FR2ODkiChZCfjhTwhfuL0P8y8igAfwVM3h1WxuDsik=";
     };
     aarch64-darwin = {
       classifier = "osx-aarch_64";
-      hash = "sha256-GZTGG1Ps58kjNGoO4p+QmE+nAPrKC1l21Ruc1Yu7rxM=";
+      hash = "sha256-WWlmV6P2k/dhUyLfML+chCkJfknm8S3COKgiMLIDJeg=";
     };
   };
 

@@ -39,13 +39,13 @@
 
 buildPythonPackage rec {
   pname = "snowflake-ml-python";
-  version = "2.10.0";
+  version = "2.11.0";
   pyproject = true;
 
   src = fetchPypi {
     pname = "snowflake_ml_python";
     inherit version;
-    hash = "sha256-8Hk/5jXt/poqPcfxdo9reYLmAhA1Vgw/Ukjlx1r3Ogk=";
+    hash = "sha256-Kp2sHuYd+ukj3evDnF6K/dCXiByrjXLTBa0ZwUH0VGU=";
   };
 
   disabled = pythonOlder "3.10";

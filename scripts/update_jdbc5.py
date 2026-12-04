@@ -1,11 +1,17 @@
 """Refresh snowflake-jdbc5 runtime dependency metadata in a Nix file from the Maven POM."""
 
+import base64
+import hashlib
 import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+METADATA_URL = (
+    "https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc-native/"
+    "maven-metadata.xml"
+)
 POM_URL = (
     "https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc-native/"
     "{version}/snowflake-jdbc-native-{version}.pom"
@@ -35,24 +41,53 @@ def fetch_dependencies(version: str) -> list[dict[str, str | None]]:
     return dependencies
 
 
+def fetch_release() -> str:
+    with urllib.request.urlopen(METADATA_URL) as response:
+        root = ET.fromstring(response.read())
+    release = root.findtext("versioning/release")
+    if not release:
+        raise SystemExit("Maven metadata has no release version")
+    return release
+
+
+def artifact_hash(version: str, classifier: str) -> str:
+    url = (
+        "https://repo1.maven.org/maven2/net/snowflake/snowflake-jdbc-native/"
+        f"{version}/snowflake-jdbc-native-{version}-{classifier}.jar"
+    )
+    with urllib.request.urlopen(url) as response:
+        digest = hashlib.sha256(response.read()).digest()
+    return "sha256-" + base64.b64encode(digest).decode("ascii")
+
+
 def render_dependencies(dependencies: list[dict[str, str | None]]) -> str:
     entries = [ENTRY.format(**dependency) for dependency in dependencies]
     return "\n".join(["    dependencies = [", *entries, "    ];"])
 
 
+def update_artifacts(src: str, version: str) -> str:
+    updated, count = re.subn(r'  version = "[^"]+";', f'  version = "{version}";', src, count=1)
+    if count != 1:
+        raise SystemExit("could not find JDBC version")
+    for classifier in ("linux-x86_64", "linux-aarch_64", "osx-aarch_64"):
+        hash_value = artifact_hash(version, classifier)
+        pattern = rf'(classifier = "{re.escape(classifier)}";\n\s+hash = )"[^"]+";'
+        updated, count = re.subn(pattern, rf'\1"{hash_value}";', updated, count=1)
+        if count != 1:
+            raise SystemExit(f"could not find hash for {classifier}")
+    return updated
+
+
 def main(path: Path) -> None:
     src = path.read_text()
-    version_match = re.search(r'  version = "([^"]+)";', src)
-    if not version_match:
-        raise SystemExit("could not find JDBC version")
-    version = version_match.group(1)
-
+    version = fetch_release()
+    updated = update_artifacts(src, version)
     dependencies = fetch_dependencies(version)
     block = render_dependencies(dependencies)
     updated, count = re.subn(
         r"    dependencies = \[.*?\n    \];",
         lambda _: block,
-        src,
+        updated,
         count=1,
         flags=re.DOTALL,
     )
@@ -60,7 +95,7 @@ def main(path: Path) -> None:
         raise SystemExit("could not find JDBC dependency block")
     path.write_text(updated)
     print(
-        f"  snowflake-jdbc5 dependencies refreshed for {version}: {len(dependencies)} entries"
+        f"  snowflake-jdbc5 updated to {version}: {len(dependencies)} dependencies"
     )
 
 
