@@ -19,36 +19,36 @@
 # Installed from pre-built wheels (the sdist requires a full cargo workspace build);
 # on Linux autoPatchelfHook rewrites the native extensions to use Nix store libraries.
 let
-  version = "5.2.0";
+  version = "5.3.0";
 
   platforms = {
     x86_64-linux = {
-      cp311 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-EugJTbxJprvL4TB5a5/73GNZJFHmsO608GTmkzu5kk8="; };
-      cp312 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-CJ1AI/C82b1SqncbWchYittLGRP1XvWNq2kDXkA3muI="; };
-      cp313 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-QYjyHruPdmtjGam9DcXj9jQmj7YuuxzKcMs9Hg+RnkA="; };
-      cp314 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-0oJ5ZLrZbY2vVwTmwXfjlhZ8n3cZo5yt1qOeJSA8Mdo="; };
-      cp315 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-ONJdKu2XTBaEVQpUjxaKvanBQr36F5vAS+hGz77Iizg="; };
+      cp311 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-klxk0S1dhNKU9Yb+0z6RGjAFxCQctdRAaNsOfIDKwiM="; };
+      cp312 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-BHUcGoMw9cTZ9XGdKKCdRDV1AnNM6cQ7Ft+AumcxprI="; };
+      cp313 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-2PyZcg50wGzdPmId+RbAY27QolkuDao+5Q0x+kQ/4L0="; };
+      cp314 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-7n5apbooQQebwP+egSx7u3+7GTK7OjrkE7t99+gHX10="; };
+      cp315 = { platform = "manylinux_2_28_x86_64"; hash = "sha256-dvd22SKVMWMCggYCDVJC3ZnBNNyUA63bq1pSBNyDdqk="; };
     };
     aarch64-linux = {
-      cp311 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-ldivXlM3USiyNWxUe5sG5BjoRzHUG4ZLS5tojdks+dU="; };
-      cp312 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-5QVEw53+3k96qXWeyDM5iwLjwqTinJswcW9IyIMwWrU="; };
-      cp313 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-6YKEMTwG/A680gd/G30sPPFRPU/TqHJR6+QafoztQ7Y="; };
-      cp314 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-Wm2VNXciKuA+5tOLqleOBQ3gJlsAmLGZvc5670tqjIo="; };
-      cp315 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-9s4dcNCAaAoJl/D2rKdWA4wHt6FXeij2eVuxXl+a9vs="; };
+      cp311 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-kh88ZpR+KY7IewgZH84kt1H1J4h6tbvbBHWmuEzjO6w="; };
+      cp312 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-pFadsRkx8DDSou3jbfdR1smEVFbVof4aPUJ8O9skbzA="; };
+      cp313 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-v1PsMbEUTbsDg0tKqrImiKFFRSsQ2bA4IqbItTKuMzA="; };
+      cp314 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-ZdzgkSvR1kS1xPUxUPGKgMIUG63WxZQUY0h7RT+b9T8="; };
+      cp315 = { platform = "manylinux_2_28_aarch64"; hash = "sha256-dZS2YKcLv4k1ZGP4hKoubUfoQr9GT4pU4XNcyRV6G4s="; };
     };
     x86_64-darwin = {
-      cp311 = { platform = "macosx_10_14_x86_64"; hash = "sha256-M01j2Oj13uekO2KtzcLrevRSjuEwqozh5gTDbxNBUqQ="; };
-      cp312 = { platform = "macosx_10_14_x86_64"; hash = "sha256-QStl2hdEMHR/zq2HDu4+e3oyGQLSTL6l36XVGXhTDVk="; };
-      cp313 = { platform = "macosx_10_14_x86_64"; hash = "sha256-Q14pWm0ljqOqItDL2mAck+QJ93LJ+LXz4flyhhmgXjQ="; };
-      cp314 = { platform = "macosx_10_15_x86_64"; hash = "sha256-OeOldd0Vw/2sy+7Bnk57TQrsaHYpFXE9zQIuO+/Oojk="; };
-      cp315 = { platform = "macosx_10_15_x86_64"; hash = "sha256-RvMQD9Kr/BgmweOQFHf+8lTZZJ3NNT6vDIelVHv+Kwg="; };
+      cp311 = { platform = "macosx_10_14_x86_64"; hash = "sha256-ICllpyv0sU4xarex8N7eDHdFAUVs3UosO7MMk3PueHQ="; };
+      cp312 = { platform = "macosx_10_14_x86_64"; hash = "sha256-BLx+HCsOlUoewCO03Tx3+d3Il7tyvmzLy4/wdFviGgI="; };
+      cp313 = { platform = "macosx_10_14_x86_64"; hash = "sha256-QYC1EoAlQ033kt0aJCP5s89QuvbSv5p8q8WQonhLLGQ="; };
+      cp314 = { platform = "macosx_10_15_x86_64"; hash = "sha256-e5sXDmdyHMRsASKJiZDLaxExJbBW551NENv2QaN6TNk="; };
+      cp315 = { platform = "macosx_10_15_x86_64"; hash = "sha256-srbrFukmtQCJ+EheHj9hh41+i9WCLkj/ubnZ6T5sb9Y="; };
     };
     aarch64-darwin = {
-      cp311 = { platform = "macosx_11_0_arm64"; hash = "sha256-cwuhp8Q4Ptyv9XM9FxQzEXoIZKAUGs+Q7VtraIfC6Ac="; };
-      cp312 = { platform = "macosx_11_0_arm64"; hash = "sha256-fRnwPo55BhpQw5BsJMrLS7TpQHy+W4etrjeio2b4xoQ="; };
-      cp313 = { platform = "macosx_11_0_arm64"; hash = "sha256-o0HjVZ/mXIoJ1tDcRpVKu92cJJ81sb/9YEC/hJRDPwY="; };
-      cp314 = { platform = "macosx_11_0_arm64"; hash = "sha256-/tNPwqchA2IyATa1Zeyfx8LTT4DLxEAUQaFpdnqFfMk="; };
-      cp315 = { platform = "macosx_11_0_arm64"; hash = "sha256-EDSTyYArJGvJYMQe8LSi2gNA0E/L/TO0YyV1uEauQSI="; };
+      cp311 = { platform = "macosx_11_0_arm64"; hash = "sha256-l/WwXFmupIp5cdp9brBu0MZtacBstOsTBiDWRMo0P9Q="; };
+      cp312 = { platform = "macosx_11_0_arm64"; hash = "sha256-1hJqQJm8uvW3lkhlG//t7bfno5HJTThAdbR3nC/HW5M="; };
+      cp313 = { platform = "macosx_11_0_arm64"; hash = "sha256-syXPQ7zSebPUAUgrzpdNnPU1TfKOND38gyIHx0GZ47Q="; };
+      cp314 = { platform = "macosx_11_0_arm64"; hash = "sha256-xkuUn2VoPxeWNHknzc8cFcJtdyAQFAAb2S4/El10tik="; };
+      cp315 = { platform = "macosx_11_0_arm64"; hash = "sha256-zZxrFcTom3S5UUWytPl+BUtPkMb8BmnJ22hCEdw6y3A="; };
     };
   };
 

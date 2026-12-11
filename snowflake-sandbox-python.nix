@@ -14,13 +14,13 @@
 
 buildPythonPackage rec {
   pname = "snowflake-sandbox-python";
-  version = "0.2.2a8";
+  version = "0.2.2a11";
   pyproject = true;
 
   src = fetchPypi {
     inherit version;
     pname = "snowflake_sandbox_python";
-    hash = "sha256-j0SEHYiUiNH41FqVapwUhN9jAekVQ9FTmCUSzMBTSTk=";
+    hash = "sha256-L2MXsyLjmGHNl+o7he50QtqlAFuSXFeD3RUpc04makk=";
   };
 
   build-system = [ setuptools ];
