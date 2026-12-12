@@ -1,20 +1,25 @@
 {
   fetchFromGitHub,
+  rustPlatform,
   snowflake-connector-python,
 }:
 
 snowflake-connector-python.overridePythonAttrs (old: rec {
-  version = "4.8.1";
+  version = "5.3.0";
   src = fetchFromGitHub {
     owner = "snowflakedb";
-    repo = "snowflake-connector-python";
-    tag = "v${version}";
-    hash = "sha256-Jz2HzSwio1RNx5Fl7QX+1AQ43DYsnLZHnC8BJTreLiU=";
+    repo = "drivers";
+    tag = "snowflake-connector-python/${version}";
+    hash = "sha256-tGL1NH59iacbQeqNG6TkQqbi4a6Ngnd7COh18PdsyAE=";
+  };
+  cargoDeps = rustPlatform.fetchCargoVendor {
+    inherit (old) pname;
+    inherit version src;
+    hash = "sha256-wqteXh/UeKo1oOA38/Ybb6ryHCkVb1nEj9RpK64wqe4=";
   };
   doCheck = false;
-  pythonRelaxDeps = true; # FIXME: update ceritii to 2026.10.23
 
-  preBuild = ''
-    export SNOWFLAKE_NO_BOTO=1
+  preBuild = (old.preBuild or "") + ''
+    unset AWS_LC_SYS_USE_SYSTEM
   '';
 })

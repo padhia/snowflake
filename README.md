@@ -39,9 +39,8 @@ The following packages are available via the overlay:
 | Package                      | Description                    | Notes                             |
 | ---------------------------- | ------------------------------ | --------------------------------- |
 | `snowflake-snowpark-python`  | Snowpark Python API            |                                   |
-| `snowflake-connector-python` | Python connector for Snowflake | Updated when nixpkgs is outdated  |
-| `snowflake-connector-python5` | Connector v5 (universal driver) | Pre-built wheels; conflicts with v4 |
-| `snowflake-core`             | Core Snowflake library         | Updated when nixpkgs is outdated  |
+| `snowflake-connector-python` | Connector v5 (universal driver) | nixpkgs build overridden to latest 5.x |
+| `snowflake-connector-python4` | Connector v4 | Pinned 4.x; used by snowpark/ml/sandbox (they require <5) |
 | `snowflake-ml-python`        | Snowflake ML library           | May break with newer dependencies |
 | `snowpark-connect`           | Spark Connect API for Snowpark | Requires JRE                      |
 | `modin`                      | Scalable pandas replacement    |                                   |
@@ -83,7 +82,7 @@ Pre-configured environments for Snowflake development. All shells include: `pyth
 | ------------------ | ------------------------------------------------------------------ |
 | `default`          | `snowflake-connector-python`, `keyring`                            |
 | `lab`              | `snowflake-connector-python`, `keyring`, `jupyterlab`, `streamlit` |
-| `connector5`       | `snowflake-connector-python5`, `keyring`                           |
+| `connector4`       | `snowflake-connector-python4`, `keyring`                           |
 | `snowpark`         | `snowflake-snowpark-python`                                        |
 | `snowpark-lab`     | `snowflake-snowpark-python`, `jupyterlab`, `streamlit`             |
 | `ml`               | `snowflake-ml-python`                                              |

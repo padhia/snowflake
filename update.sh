@@ -9,17 +9,16 @@ repo_root="$script_dir"
 # source/dependency metadata are handled by dedicated functions below.
 nix_update_packages=(
   snowflake-cli
-  snowflake-connector-python
   snowflake-snowpark-python
   snowflake-ml-python
   modin
 )
 
 # Custom packages:
-#   snowflake-core                 - overridden nixpkgs package
 #   snowflake-sandbox-python       - PyPI pre-releases only (alpha versions)
 #   snowpark-connect               - custom compatibility/dependency pins
-#   snowflake-connector-python5   - per-platform/per-python wheel matrix
+#   snowflake-connector-python     - nixpkgs 5.x connector overridden to a newer version/hashes
+#   snowflake-connector-python4    - pinned 4.x connector
 #   snowflake-jdbc5                - Maven version, classifier hashes, and POM metadata
 
 failed=()
@@ -38,10 +37,6 @@ for pkg in "${nix_update_packages[@]}"; do
   run_nix_update "$pkg" "$@"
 done
 
-update_connector5() {
-  python3 "$script_dir/scripts/update_connector5.py" "$script_dir/snowflake-connector-python5.nix"
-}
-
 update_pypi_source() {
   python3 "$script_dir/scripts/update_pypi.py" "$@"
 }
@@ -50,30 +45,14 @@ update_snowpark_connect() {
   update_pypi_source "$script_dir/snowpark-connect.nix" snowpark-connect
 }
 
-update_snowflake_core() {
-  update_pypi_source "$script_dir/snowflake-core.nix" snowflake-core
-}
-
 update_snowflake_sandbox() {
   update_pypi_source --pre "$script_dir/snowflake-sandbox-python.nix" snowflake-sandbox-python
 }
-
-echo ">>> Updating snowflake-connector-python5"
-if ! update_connector5; then
-  echo "  !! snowflake-connector-python5 update failed"
-  failed+=("snowflake-connector-python5")
-fi
 
 echo ">>> Updating snowpark-connect metadata"
 if ! update_snowpark_connect; then
   echo "  !! snowpark-connect update failed"
   failed+=("snowpark-connect")
-fi
-
-echo ">>> Updating snowflake-core metadata"
-if ! update_snowflake_core; then
-  echo "  !! snowflake-core update failed"
-  failed+=("snowflake-core")
 fi
 
 echo ">>> Updating snowflake-sandbox-python (pre-releases included)"

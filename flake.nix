@@ -15,38 +15,35 @@
         protoc-wheel-0 = py-final.callPackage ./protoc-wheel-0.nix { };
 
         modin = py-final.callPackage ./modin.nix { };
-        snowflake-ml-python = py-final.callPackage ./snowflake-ml-python.nix { };
-        snowflake-sandbox-python = py-final.callPackage ./snowflake-sandbox-python.nix { };
+        snowflake-ml-python = py-final.callPackage ./snowflake-ml-python.nix {
+          snowflake-connector-python = py-final.snowflake-connector-python4;
+        };
+        snowflake-sandbox-python = py-final.callPackage ./snowflake-sandbox-python.nix {
+          snowflake-connector-python = py-final.snowflake-connector-python4;
+        };
         snowpark-connect = py-final.callPackage ./snowpark-connect.nix { };
 
         snowflake-snowpark-python = py-final.callPackage ./snowflake-snowpark-python.nix {
           mypy-protobuf = py-final.mypy-protobuf_3_6;
+          snowflake-connector-python = py-final.snowflake-connector-python4;
+        };
+
+        snowflake-connector-python4 = py-final.callPackage ./snowflake-connector-python4.nix {
+          fetchFromGitHub = py-final.pkgs.fetchFromGitHub;
         };
 
         snowflake-connector-python = py-final.callPackage ./snowflake-connector-python.nix {
           snowflake-connector-python = py-prev.snowflake-connector-python;
           fetchFromGitHub = py-final.pkgs.fetchFromGitHub;
-        };
-
-        snowflake-connector-python5 = py-final.callPackage ./snowflake-connector-python5.nix {
-          protobuf = py-final.protobuf6;
-        };
-
-        snowflake-core = py-final.callPackage ./snowflake-core.nix {
-          snowflake-core = py-prev.snowflake-core;
-          fetchPypi = py-final.fetchPypi;
-        };
-
-        typer_alt = py-final.callPackage ./typer_alt.nix {
-          typer = py-prev.typer;
-          click = py-final.click;
-          fetchPypi = py-final.fetchPypi;
+          rustPlatform = py-final.pkgs.rustPlatform;
         };
       };
 
       overlays.default = final: prev: {
         snowsql = prev.callPackage ./snowsql.nix { };
-        snowflake-cli = prev.callPackage ./snowflake-cli.nix { };
+        snowflake-cli = prev.callPackage ./snowflake-cli.nix {
+          snowflake-cli = prev.snowflake-cli;
+        };
         snowflake-jdbc5 = prev.callPackage ./snowflake-jdbc5.nix { };
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [ pyOverlay ];
       };
@@ -93,8 +90,8 @@
                 "jupyterlab"
                 "streamlit"
               ];
-              connector5 = py3Shell "snowflake-connector5" [
-                "snowflake-connector-python5"
+              connector4 = py3Shell "snowflake-connector4" [
+                "snowflake-connector-python4"
                 "keyring"
               ];
               snowpark = py3Shell "snowpark" [ "snowflake-snowpark-python" ];
@@ -129,8 +126,7 @@
             inherit (pkgs) snowsql snowflake-cli snowflake-jdbc5;
             inherit (pkgs.python3Packages)
               snowflake-connector-python
-              snowflake-connector-python5
-              snowflake-core
+              snowflake-connector-python4
               snowflake-snowpark-python
               snowflake-ml-python
               modin
