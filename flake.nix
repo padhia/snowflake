@@ -41,7 +41,7 @@
 
       overlays.default = final: prev: {
         snowsql = prev.callPackage ./snowsql.nix { };
-        snowflake-cli = prev.callPackage ./snowflake-cli.nix {
+        snowflake-cli = final.callPackage ./snowflake-cli.nix {
           snowflake-cli = prev.snowflake-cli;
         };
         snowflake-jdbc5 = prev.callPackage ./snowflake-jdbc5.nix { };
