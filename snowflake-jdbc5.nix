@@ -62,6 +62,7 @@ stdenvNoCC.mkDerivation {
         unzip -q "$src" -d "$work"
         for so in "$work"/net/snowflake/client/internal/unicore/native/linux-*-gnu/libjdbc_bridge.so; do
           patchelf --add-rpath "${lib.makeLibraryPath [ stdenv.cc.cc.lib ]}" "$so"
+          patchelf --print-rpath "$so" >> "$out/nix-support/runtime-deps"
         done
 
         mkdir -p "$out/share/java"
