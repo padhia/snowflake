@@ -5,7 +5,7 @@
   rpmextract,
   patchelf,
   makeWrapper,
-  libz,
+  zlib,
   openssl,
   libxcrypt-legacy,
 }:
@@ -36,7 +36,7 @@ stdenv.mkDerivation rec {
   ];
 
   libPath = lib.makeLibraryPath [
-    libz
+    zlib
     openssl
     libxcrypt-legacy
   ];
