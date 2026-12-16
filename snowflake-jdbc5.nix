@@ -14,20 +14,20 @@
 # On Linux (glibc) the library needs libgcc_s.so.1, so its RUNPATH is extended with the
 # gcc runtime. Darwin libraries only reference system frameworks and are installed unmodified.
 let
-  version = "5.0.0";
+  version = "5.0.1";
 
   artifacts = {
     x86_64-linux = {
       classifier = "linux-x86_64";
-      hash = "sha256-tq6Ve4Q0w72Y8I2+Jime0TARkHWDQ8I3bPVDDqRX9CQ=";
+      hash = "sha256-h7z+q0TWQCZZ6x9fsK/XKtMZowl558nKXOvJXZ4h6+I=";
     };
     aarch64-linux = {
       classifier = "linux-aarch_64";
-      hash = "sha256-/FR2ODkiChZCfjhTwhfuL0P8y8igAfwVM3h1WxuDsik=";
+      hash = "sha256-EABAPmyZO5w3pQS7YQqw11gOhM04CPVCy0JgwrP/Ndw=";
     };
     aarch64-darwin = {
       classifier = "osx-aarch_64";
-      hash = "sha256-WWlmV6P2k/dhUyLfML+chCkJfknm8S3COKgiMLIDJeg=";
+      hash = "sha256-JuYj32StbwoPgz8s86Adp10Uq4EOlLEapwrGOgIKaX0=";
     };
   };
 
@@ -60,6 +60,7 @@ stdenvNoCC.mkDerivation {
 
         work=$(mktemp -d)
         unzip -q "$src" -d "$work"
+        mkdir -p "$out/nix-support"
         for so in "$work"/net/snowflake/client/internal/unicore/native/linux-*-gnu/libjdbc_bridge.so; do
           patchelf --add-rpath "${lib.makeLibraryPath [ stdenv.cc.cc.lib ]}" "$so"
           patchelf --print-rpath "$so" >> "$out/nix-support/runtime-deps"
