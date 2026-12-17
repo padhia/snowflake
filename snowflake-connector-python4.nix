@@ -1,8 +1,13 @@
 {
+  lib,
+  stdenv,
   buildPythonPackage,
-  fetchFromGitHub,
-  cython,
-  setuptools,
+  fetchPypi,
+  python,
+  pythonOlder,
+  autoPatchelfHook,
+  wheelUnpackHook,
+  pypaInstallHook,
   asn1crypto,
   boto3,
   botocore,
@@ -11,11 +16,8 @@
   cryptography,
   filelock,
   idna,
-  keyring,
   packaging,
-  pandas,
   platformdirs,
-  pyarrow,
   pyjwt,
   pyopenssl,
   pytz,
@@ -23,24 +25,42 @@
   sortedcontainers,
   tomlkit,
   typing-extensions,
+  pandas,
+  pyarrow,
+  keyring,
 }:
 
-buildPythonPackage rec {
-  pname = "snowflake-connector-python";
-  version = "4.8.1";
-  pyproject = true;
+let
+  data = lib.importJSON ./snowflake-connector-python4.json;
+  inherit (data) version platforms;
 
-  src = fetchFromGitHub {
-    owner = "snowflakedb";
-    repo = "snowflake-connector-python";
-    tag = "v${version}";
-    hash = "sha256-Jz2HzSwio1RNx5Fl7QX+1AQ43DYsnLZHnC8BJTreLiU=";
+  pyTag = "cp" + lib.replaceStrings [ "." ] [ "" ] python.pythonVersion;
+  wheel =
+    platforms.${stdenv.system}.${pyTag}
+      or (throw "snowflake-connector-python4: unsupported platform/python ${stdenv.system}/${pyTag}");
+in
+buildPythonPackage {
+  pname = "snowflake-connector-python";
+  inherit version;
+  pyproject = false;
+  disabled = pythonOlder "3.11";
+
+  src = fetchPypi {
+    inherit version;
+    inherit (wheel) platform hash;
+    pname = "snowflake_connector_python";
+    format = "wheel";
+    python = pyTag;
+    abi = pyTag;
+    dist = pyTag;
   };
 
-  build-system = [
-    cython
-    setuptools
-  ];
+  nativeBuildInputs = [
+    wheelUnpackHook
+    pypaInstallHook
+  ]
+  ++ lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
+  buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ stdenv.cc.cc.lib ];
 
   dependencies = [
     asn1crypto
@@ -63,17 +83,13 @@ buildPythonPackage rec {
   ];
 
   optional-dependencies = {
-    secure-local-storage = [ keyring ];
     pandas = [
       pandas
       pyarrow
     ];
+    secure-local-storage = [ keyring ];
   };
 
-  pythonRelaxDeps = true;
   doCheck = false;
-
-  preBuild = ''
-    export SNOWFLAKE_NO_BOTO=1
-  '';
+  pythonImportsCheck = [ "snowflake.connector" ];
 }

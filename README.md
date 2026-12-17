@@ -45,34 +45,7 @@ The following packages are available via the overlay:
 | `snowpark-connect`           | Spark Connect API for Snowpark | Requires JRE                      |
 | `modin`                      | Scalable pandas replacement    |                                   |
 
-## Java Packages
-
-| Package           | Description                                                                 | Notes                                                                 |
-| ----------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `snowflake-jdbc5` | Snowflake JDBC Driver 5.0.0 (Universal Core), native library for this platform | Public preview; supports `x86_64-linux`, `aarch64-linux`, `aarch64-darwin`; jar in `share/java/`; declares slf4j-api, protobuf-java and jackson as runtime dependencies, which must be on the classpath |
-
-```bash
-# Classpath for a Java application; add slf4j-api, protobuf-java and jackson from Maven Central
-CP="$(nix build --no-link --print-out-paths github:padhia/snowflake#snowflake-jdbc5)/share/java/*"
-```
-
-### Home Manager module
-
-`homeModules.default` installs the jar as a local Ivy2 repository entry under the real Maven coordinates
-(`net.snowflake:snowflake-jdbc-native`). Coursier and Mill check `~/.ivy2/local` before Maven Central, so
-the Nix-patched jar is used on Nix machines and Central is used everywhere else.
-
-```nix
-{
-  imports = [ inputs.snowflake.homeModules.default ];
-  programs.snowflake-jdbc.enable = true;
-}
-```
-
-The repository update script uses a hybrid strategy: simple packages use `nix-update`, while packages with platform matrices or custom metadata use dedicated PyPI/Maven metadata updaters. This avoids relying on generic flake evaluation for packages whose source layout requires special handling. The script reports and aggregates failures instead of silently skipping them.
-Options: `package` and `ivy2Dir` (default `.ivy2`). The module reads runtime dependencies from the package's
-`passthru.dependencies`; run `./update.sh` when updating the driver so that metadata is refreshed from the
-published Maven POM.
+The repository update script uses a hybrid strategy: simple packages use `nix-update`, while packages with platform matrices or custom metadata use dedicated PyPI metadata updaters. This avoids relying on generic flake evaluation for packages whose source layout requires special handling. The script reports and aggregates failures instead of silently skipping them.
 
 ## Development Shells
 

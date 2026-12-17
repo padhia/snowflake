@@ -28,15 +28,9 @@
           snowflake-connector-python = py-final.snowflake-connector-python4;
         };
 
-        snowflake-connector-python4 = py-final.callPackage ./snowflake-connector-python4.nix {
-          fetchFromGitHub = py-final.pkgs.fetchFromGitHub;
-        };
+        snowflake-connector-python4 = py-final.callPackage ./snowflake-connector-python4.nix { };
 
-        snowflake-connector-python = py-final.callPackage ./snowflake-connector-python.nix {
-          snowflake-connector-python = py-prev.snowflake-connector-python;
-          fetchFromGitHub = py-final.pkgs.fetchFromGitHub;
-          rustPlatform = py-final.pkgs.rustPlatform;
-        };
+        snowflake-connector-python = py-final.callPackage ./snowflake-connector-python.nix { };
       };
 
       overlays.default = final: prev: {
@@ -44,7 +38,6 @@
         snowflake-cli = final.callPackage ./snowflake-cli.nix {
           snowflake-cli = prev.snowflake-cli;
         };
-        snowflake-jdbc5 = prev.callPackage ./snowflake-jdbc5.nix { };
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [ pyOverlay ];
       };
 
@@ -123,7 +116,7 @@
             };
 
           packages = {
-            inherit (pkgs) snowsql snowflake-cli snowflake-jdbc5;
+            inherit (pkgs) snowsql snowflake-cli;
             inherit (pkgs.python3Packages)
               snowflake-connector-python
               snowflake-connector-python4
@@ -145,6 +138,5 @@
     {
       inherit (eachSystem) devShells packages;
       inherit overlays;
-      homeModules.default = import ./snowflake-jdbc-hm.nix self;
     };
 }

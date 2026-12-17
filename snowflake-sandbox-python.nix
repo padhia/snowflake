@@ -5,7 +5,6 @@
   setuptools,
 
   httpx,
-  h2,
   typing-extensions,
   snowflake-connector-python,
   websockets,
@@ -32,12 +31,12 @@ buildPythonPackage rec {
 
   dependencies = [
     httpx
-    h2 # httpx[http2]
     typing-extensions
     snowflake-connector-python
     websockets
     protobuf
-  ];
+  ]
+  ++ httpx.optional-dependencies.http2;
 
   doCheck = false;
   pythonImportsCheck = [ "snowflake.sandbox" ];

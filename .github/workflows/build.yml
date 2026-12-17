@@ -25,5 +25,4 @@ jobs:
             .#snowflake-connector-python \
             .#snowflake-connector-python4 \
             .#snowflake-snowpark-python \
-            .#snowflake-cli \
-            .#snowflake-jdbc5
+            .#snowflake-cli

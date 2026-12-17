@@ -9,14 +9,10 @@
   anyio,
   cachetools,
   cloudpickle,
-  cmdstanpy,
-  cryptography,
   fsspec,
-  h2,
   importlib-resources,
   jinja2,
   numpy,
-  orjson,
   packaging,
   pandas,
   platformdirs,
@@ -26,15 +22,11 @@
   pytimeparse,
   pyyaml,
   retrying,
-  scikit-learn,
-  scipy,
-  shap,
   snowflake-connector-python,
   snowflake-snowpark-python,
   sqlparse,
   tqdm,
   typing-extensions,
-  xgboost,
 }:
 
 buildPythonPackage rec {
@@ -60,14 +52,10 @@ buildPythonPackage rec {
     anyio
     cachetools
     cloudpickle
-    cmdstanpy
-    cryptography
     fsspec
-    h2
     importlib-resources
     jinja2
     numpy
-    orjson
     packaging
     pandas
     platformdirs
@@ -77,15 +65,11 @@ buildPythonPackage rec {
     pytimeparse
     pyyaml
     retrying
-    scikit-learn
-    scipy
-    shap
     snowflake-connector-python
     snowflake-snowpark-python
     sqlparse
     tqdm
     typing-extensions
-    xgboost
   ]
   ++ fsspec.optional-dependencies.http
   ++ snowflake-connector-python.optional-dependencies.pandas;

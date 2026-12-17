@@ -2,93 +2,128 @@
   lib,
   buildPythonPackage,
   fetchPypi,
-  pythonOlder,
-  pythonAtLeast,
-  setuptools,
+  wheelUnpackHook,
+  pypaInstallHook,
+  jdk,
+  makeWrapper,
 
+  aiobotocore,
   certifi,
   cloudpickle,
   fsspec,
+  gcsfs,
+  googleapis-common-protos,
+  grpcio,
+  grpcio-status,
   jpype1,
+  numpy,
+  pandas,
   protobuf,
+  py4j,
+  pyarrow,
   s3fs,
   snowflake-core,
   snowflake-snowpark-python,
   sqlglot,
-  jaydebeapi,
-  aiobotocore,
-
-  # The following are dependencies for the vendored pyspark
-  py4j,
-  pandas,
-  pyarrow,
-  grpcio,
-  grpcio-status,
-  googleapis-common-protos,
-  numpy,
-  distutils,
 }:
+
+let
+  inherit (lib.importJSON ./snowpark-connect.json) version hash;
+
+  mkSnowparkDepsWheel =
+    {
+      pname,
+      version,
+      hash,
+    }:
+    buildPythonPackage {
+      inherit pname version;
+      pyproject = false;
+
+      src = fetchPypi {
+        inherit version hash;
+        pname = lib.replaceStrings [ "-" ] [ "_" ] pname;
+        format = "wheel";
+        dist = "py3";
+        python = "py3";
+      };
+
+      nativeBuildInputs = [
+        wheelUnpackHook
+        pypaInstallHook
+      ];
+
+      # Skip heavy byte-compilation and import checks on pure JAR wheels
+      dontUsePythonBytecode = true;
+      doCheck = false;
+    };
+
+  snowpark-connect-deps-1 = mkSnowparkDepsWheel {
+    pname = "snowpark-connect-deps-1";
+    version = "3.56.7";
+    hash = "sha256-WgLOJfJOs6Kaw8MXHIbDrxZ8o1VuQ4r/dpsEYzEvZSE=";
+  };
+
+  snowpark-connect-deps-2 = mkSnowparkDepsWheel {
+    pname = "snowpark-connect-deps-2";
+    version = "3.56.7";
+    hash = "sha256-Vn9IUGuN1seAgyEKpudBugV9WpuM5F1Yt6EiUPW6el0=";
+  };
+in
 
 buildPythonPackage rec {
   pname = "snowpark-connect";
-  version = "1.52.0";
-  pyproject = true;
+  inherit version;
+  pyproject = false;
 
   src = fetchPypi {
-    inherit version;
+    inherit version hash;
     pname = "snowpark_connect";
-    hash = "sha256-pUdzjH5BZGbko4Y1TvxtJxoChZgKmZW0JR72hr526t8=";
+    format = "wheel";
+    dist = "py3";
+    python = "py3";
   };
 
-  disabled = pythonOlder "3.9" || pythonAtLeast "3.13";
-
-  pythonRelaxDeps = [
-    "cloudpickle"
-    "protobuf"
-    "py4j"
-    "grpcio"
-    "grpcio-status"
-    "numpy"
-  ];
-
-  build-system = [
-    setuptools
+  nativeBuildInputs = [
+    wheelUnpackHook
+    pypaInstallHook
+    makeWrapper
   ];
 
   dependencies = [
+    snowpark-connect-deps-1
+    snowpark-connect-deps-2
+    aiobotocore
     certifi
     cloudpickle
     fsspec
+    gcsfs
+    googleapis-common-protos
+    grpcio
+    grpcio-status
     jpype1
+    numpy
+    pandas
     protobuf
+    py4j
+    pyarrow
     s3fs
     snowflake-core
     snowflake-snowpark-python
     sqlglot
-    jaydebeapi
-    aiobotocore
-    py4j
-    pandas
-    pyarrow
-    grpcio
-    grpcio-status
-    googleapis-common-protos
-    numpy
-    distutils
   ]
-  ++ fsspec.optional-dependencies.http
   ++ snowflake-snowpark-python.optional-dependencies.pandas;
 
-  doCheck = false;
-
-  pythonImportsCheck = [
-    "snowflake"
-    "snowflake.snowpark_connect"
+  # Ensure the local Spark Connect JVM process finds Nix's JDK
+  makeWrapperArgs = [
+    "--set"
+    "JAVA_HOME"
+    "${jdk.home}"
+    "--prefix"
+    "PATH"
+    ":"
+    "${lib.makeBinPath [ jdk ]}"
   ];
 
-  meta = with lib; {
-    description = "Snowpark Connect Python API";
-    homepage = "https://docs.snowflake.com/en/developer-guide/snowpark-connect/snowpark-connect-overview";
-    license = licenses.asl20;
-  };
+  pythonImportsCheck = [ "snowflake.snowpark_connect" ];
 }

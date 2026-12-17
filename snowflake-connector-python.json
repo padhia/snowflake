@@ -1,0 +1,93 @@
+{
+  "version": "5.4.0",
+  "platforms": {
+    "x86_64-linux": {
+      "cp311": {
+        "platform": "manylinux_2_28_x86_64",
+        "hash": "sha256-iB/lhgkMTS4abAkVKFFOg4VxgfxgxUslDvaiyUwFFYs="
+      },
+      "cp312": {
+        "platform": "manylinux_2_28_x86_64",
+        "hash": "sha256-+HldBQYJWzasQyGGffDN27lGJTBt+PBiAMw/VzF/YHE="
+      },
+      "cp313": {
+        "platform": "manylinux_2_28_x86_64",
+        "hash": "sha256-q1h9q24K/c7cQj88Ygvh3GGeDtZQduFVTt/e4q0B21A="
+      },
+      "cp314": {
+        "platform": "manylinux_2_28_x86_64",
+        "hash": "sha256-LqG0H45Z6gIwCMFos08HvWVzodBtMBgfbnSFgsq799o="
+      },
+      "cp315": {
+        "platform": "manylinux_2_28_x86_64",
+        "hash": "sha256-vUGEDlrT7J85hLTn6D/CsODLWOU9FmKhCROS75C3kPM="
+      }
+    },
+    "aarch64-linux": {
+      "cp311": {
+        "platform": "manylinux_2_28_aarch64",
+        "hash": "sha256-lOt3+g2RL6bYqAxZfYSA8I348daBtM9KFN2mySfxdM8="
+      },
+      "cp312": {
+        "platform": "manylinux_2_28_aarch64",
+        "hash": "sha256-9g7d6QXs/4bcBSGzefzj/xpl0PkUmnKPnVEIkxhbCkk="
+      },
+      "cp313": {
+        "platform": "manylinux_2_28_aarch64",
+        "hash": "sha256-6JMb3LzjZ+XJb6oWIM13lFy/OAY4GBX7cUG4M4bSV6Q="
+      },
+      "cp314": {
+        "platform": "manylinux_2_28_aarch64",
+        "hash": "sha256-PHF6b/fDMoyOzbX1wrIU18lwfFxBhwu3NGA4QCA8ZxY="
+      },
+      "cp315": {
+        "platform": "manylinux_2_28_aarch64",
+        "hash": "sha256-QtYJ/9EO61wKeQ4EkfKBXkqnx9Aexv2896gGFwhW8RI="
+      }
+    },
+    "x86_64-darwin": {
+      "cp311": {
+        "platform": "macosx_10_14_x86_64",
+        "hash": "sha256-sSqpGl3YUj3Q2xmAY40ETg8ICiE4ETngeX1rjwYfM3k="
+      },
+      "cp312": {
+        "platform": "macosx_10_14_x86_64",
+        "hash": "sha256-V653I3nHHliVnr2KaKlvplUij9hjhipQxlGs70Gs8co="
+      },
+      "cp313": {
+        "platform": "macosx_10_14_x86_64",
+        "hash": "sha256-aMgADRX0+cU9L9Ey7UZnJ928bwTlhCyUCqmSSo679YA="
+      },
+      "cp314": {
+        "platform": "macosx_10_15_x86_64",
+        "hash": "sha256-7RRCSBGOViPCk9KxNXUBsTVAp7Z4E/sfo+IR3sHJGcM="
+      },
+      "cp315": {
+        "platform": "macosx_10_15_x86_64",
+        "hash": "sha256-ZH1eyiITenmOhbH+pPPAdchJWtggYe/aZchP+DYCC7g="
+      }
+    },
+    "aarch64-darwin": {
+      "cp311": {
+        "platform": "macosx_11_0_arm64",
+        "hash": "sha256-aOMbfM20IgyLTu8jbz2aEdoD9oLwh8g68fE7LOL4GU4="
+      },
+      "cp312": {
+        "platform": "macosx_11_0_arm64",
+        "hash": "sha256-scdgpQEg87tgR4lAq2hwC7NxCG3pmpvD237UdouMWl0="
+      },
+      "cp313": {
+        "platform": "macosx_11_0_arm64",
+        "hash": "sha256-3OlrdouWdk7OHU+2vBlHDpILwOAdDB87EBrMofUOvsI="
+      },
+      "cp314": {
+        "platform": "macosx_11_0_arm64",
+        "hash": "sha256-6dEw5+bR+h6KUCJT/xMJr7+dBVlCVyATDpu+1OzaRrk="
+      },
+      "cp315": {
+        "platform": "macosx_11_0_arm64",
+        "hash": "sha256-k5YIPm26uFhIhfYdnSH7ko9DKUGIw1OnefUMOKEDH7Q="
+      }
+    }
+  }
+}
