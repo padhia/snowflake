@@ -18,25 +18,32 @@
         snowflake-ml-python = py-final.callPackage ./snowflake-ml-python.nix {
           snowflake-connector-python = py-final.snowflake-connector-python4;
         };
+
         snowflake-sandbox-python = py-final.callPackage ./snowflake-sandbox-python.nix {
           snowflake-connector-python = py-final.snowflake-connector-python4;
         };
-        snowpark-connect = py-final.callPackage ./snowpark-connect.nix { };
 
         snowflake-snowpark-python = py-final.callPackage ./snowflake-snowpark-python.nix {
           mypy-protobuf = py-final.mypy-protobuf_3_6;
           snowflake-connector-python = py-final.snowflake-connector-python4;
         };
 
-        snowflake-connector-python4 = py-final.callPackage ./snowflake-connector-python4.nix { };
+        snowflake-core = py-prev.snowflake-core.overridePythonAttrs (old: {
+          dependencies = map (
+            d: if d == py-final.snowflake-connector-python then py-final.snowflake-connector-python4 else d
+          ) old.dependencies;
+        });
 
+        snowpark-connect = py-final.callPackage ./snowpark-connect.nix { };
+        snowflake-connector-python4 = py-final.callPackage ./snowflake-connector-python4.nix { };
         snowflake-connector-python = py-final.callPackage ./snowflake-connector-python.nix { };
       };
 
       overlays.default = final: prev: {
-        snowsql = prev.callPackage ./snowsql.nix { };
-        snowflake-cli = final.callPackage ./snowflake-cli.nix {
-          snowflake-cli = prev.snowflake-cli;
+        snowsql = final.callPackage ./snowsql.nix { };
+        snowflake-cli = final.python3Packages.callPackage ./snowflake-cli.nix {
+          installShellFiles = final.installShellFiles;
+          snowflake-connector-python = final.python3Packages.snowflake-connector-python4;
         };
         pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [ pyOverlay ];
       };
